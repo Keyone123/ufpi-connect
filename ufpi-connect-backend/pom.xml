@@ -11,8 +11,8 @@
 	<groupId>br.ufpi</groupId>
 	<artifactId>ufpi-connect-backend</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name/>
-	<description/>
+	<name>UFPI Connect Backend</name>
+	<description>API REST do sistema UFPI Connect para disseminação contextual de informações em ambientes universitários</description>
 	<url/>
 	<licenses>
 		<license/>
