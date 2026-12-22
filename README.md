@@ -146,7 +146,29 @@ Para executar os testes do backend:
 ./mvnw test
 ```
 
-Por padrão, a API ficará disponível em `http://localhost:8080`.
+Por padrão, a API ficará disponível em `http://localhost:8080`. O esquema do banco é versionado pelo Flyway (`src/main/resources/db/migration`) e aplicado na inicialização; os testes usam o PostgreSQL do Docker Compose e desfazem seus dados ao final.
+
+#### Consulta pública de conteúdos por local
+
+`GET /api/locais/{localId}/conteudos` retorna os conteúdos de visibilidade pública, com status publicado e vigentes no instante da requisição (início inclusivo, fim exclusivo), do mais recente para o mais antigo. Um local sem conteúdos vigentes retorna `[]`; um local inexistente ou inativo retorna `404`.
+
+Para carregar duas salas de demonstração (com um aviso exclusivo, um compartilhado e avisos que não devem aparecer):
+
+```bash
+docker compose exec -T postgres psql -U ufpi_connect -d ufpi_connect < ufpi-connect-backend/scripts/dados_demonstracao.sql
+curl -s http://localhost:8080/api/locais/<local_id da Sala 101>/conteudos
+```
+
+Exemplo de resposta para a Sala 101 (as datas dependem do momento da carga):
+
+```json
+[
+  {"id": 200, "titulo": "Manutenção elétrica no bloco", "descricao": "Possíveis quedas de energia na sexta-feira à tarde.", "categoria": "AVISO", "inicioPublicacao": "2026-12-22T11:25:20.830891Z", "fimPublicacao": "2026-12-25T13:25:20.830891Z"},
+  {"id": 199, "titulo": "Mudança de horário da aula de Redes", "descricao": "A aula desta semana começa às 10h.", "categoria": "AVISO", "inicioPublicacao": "2026-12-21T13:25:20.830891Z", "fimPublicacao": "2026-12-29T13:25:20.830891Z"}
+]
+```
+
+A Sala 102 recebe apenas o aviso compartilhado.
 
 ### 3. Frontend (Painel Administrativo)
 
